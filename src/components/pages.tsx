@@ -3,11 +3,10 @@ import {
   CTA,
   FAQs,
   PageHero,
-  Pricing,
-  ChannelExplorer,
-  ContactForm,
   WhatsAppAction,
-} from "@/components/site";
+} from "@/components/site-static";
+import { Pricing } from "@/components/pricing";
+import { ChannelExplorer, ContactForm } from "@/components/forms";
 import { faqItems } from "@/data/faqs";
 import {
   renewalWhatsAppUrl,

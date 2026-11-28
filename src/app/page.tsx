@@ -1,4 +1,10 @@
 import type { Metadata } from "next";
+import "./hero-cinematic.css";
+import "./hero-reference-refinement.css";
+import "./hero-height-refinement.css";
+import "./hero-mobile-refinement.css";
+import "./hero-simple.css";
+import "./homepage-expansion.css";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,7 +16,8 @@ import {
   ShieldCheck,
   Wifi,
 } from "lucide-react";
-import { CTA, FAQs, Pricing } from "@/components/site";
+import { CTA, FAQs } from "@/components/site-static";
+import { Pricing } from "@/components/pricing";
 import { HeroCinematic } from "@/components/hero-cinematic";
 import { IconTile, type IconName } from "@/components/icons";
 import { siteImages } from "@/config/images";

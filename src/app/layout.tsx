@@ -1,13 +1,7 @@
 import "./globals.css";
 import "./image-upgrade.css";
-import "./hero-cinematic.css";
-import "./hero-reference-refinement.css";
-import "./hero-height-refinement.css";
-import "./hero-mobile-refinement.css";
-import "./hero-simple.css";
-import "./homepage-expansion.css";
 import type { Metadata, Viewport } from "next";
-import { Header } from "@/components/site";
+import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { siteOrigin } from "@/config/site";
 export const metadata: Metadata = {

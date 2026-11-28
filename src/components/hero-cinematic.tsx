@@ -54,7 +54,7 @@ export function HeroCinematic() {
             devices, with flexible plans and dedicated setup support.
           </p>
           <div className="cinematic-actions">
-            <Link className="cinematic-primary" href="/pricing">
+            <Link className="cinematic-primary" href="/pricing" prefetch={false}>
               Get Started <ArrowRight size={18} />
             </Link>
             <a
@@ -85,7 +85,7 @@ export function HeroCinematic() {
           </div>
         </div>
         <div className="hero-offer">
-          <Link href={promotionHref} className="offer-banner">
+          <Link href={promotionHref} className="offer-banner" prefetch={false}>
             <span className="offer-label">
               <Crown size={14} /> Annual subscription offer
             </span>

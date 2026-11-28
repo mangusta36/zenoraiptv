@@ -19,6 +19,9 @@
 #main-content:focus {
   outline: none;
 }
+#main-content {
+  min-height: 100vh;
+}
 .section-kicker {
   align-items: flex-end;
 }
