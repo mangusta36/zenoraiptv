@@ -53,6 +53,7 @@ const practical: Record<string, [string, string[]]> = {
   setup: ["Before you install", ["Confirm the exact device model and software version.", "Use the official store or an app publisher’s documented source.", "Save the player version and any error message before contacting support."]],
   performance: ["A better troubleshooting habit", ["Change one variable per test so the result is meaningful.", "Write down the time, network type, device, and exact error.", "Compare with one known-good legal stream before resetting everything."]],
   safety: ["A safer next step", ["Read renewal and refund terms before you pay.", "Use unique credentials and enable MFA when it is offered.", "Pause if a download, payment request, or rights claim cannot be verified."]],
+  sports: ["Before the live event", ["Recheck the official league schedule and authorized broadcaster.", "Test the exact device, app, account, and network you will use.", "Keep a second authorized viewing route only when your current subscriptions support it."]],
 };
 
 const categoryLinks: Record<string, { href: string; label: string }[]> = {
@@ -72,6 +73,10 @@ const categoryLinks: Record<string, { href: string; label: string }[]> = {
     { href: "/privacy-policy", label: "Read the privacy policy" },
     { href: "/contact", label: "Contact Zenora IPTV" },
   ],
+  sports: [
+    { href: "/blog/device-compatibility", label: "Check device compatibility" },
+    { href: "/blog/iptv-buffering-causes", label: "Diagnose playback pauses" },
+  ],
 };
 
 const fallbackFaq: Record<string, [string, string]> = {
@@ -79,6 +84,7 @@ const fallbackFaq: Record<string, [string, string]> = {
   setup: ["What should I record before asking for setup help?", "Record the exact device model, operating-system version, player version, connection type, and the complete non-sensitive error message. Do not send passwords or playlist tokens."],
   performance: ["What should I record before asking for troubleshooting help?", "Record the affected title, time and time zone, device and player version, network type, exact symptom, and the result of one controlled comparison. Keep credentials private."],
   safety: ["What should I verify before I continue?", "Use the service’s published terms, a verified app source, and an official support route. Pause when payment, privacy, or content-rights information cannot be verified."],
+  sports: ["What should I verify on game day?", "Recheck the official schedule, local broadcaster availability, account entitlement, device updates, and the exact authorized app before the event begins."],
 };
 
 function RichParagraph({ text }: { text: string }) {
@@ -328,6 +334,7 @@ export default async function BlogArticle({ params }: { params: Promise<{ slug: 
   const articleFaqs = article.faqs.length >= 3 ? article.faqs : [...article.faqs, fallbackFaq[article.category]];
   const articleUrl = siteUrl(`/blog/${article.slug}`);
   const researchFindings = articleResearch[article.slug] ?? [];
+  const isSportsGuide = article.category === "sports";
   const relationship = articleRelationships[article.slug];
   const journey = relationship ? clusterJourneys[relationship.cluster] : undefined;
   const linkedGuides = (slugs: string[]) => slugs.map(guideBySlug).filter(Boolean);
@@ -344,6 +351,7 @@ export default async function BlogArticle({ params }: { params: Promise<{ slug: 
         mainEntityOfPage: articleUrl,
         image: visual ? [siteUrl(visual.src)] : undefined,
         publisher: { "@id": `${siteUrl()}/#organization` },
+        inLanguage: "en-US",
       },
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Blog", item: siteUrl("/blog") },
@@ -369,7 +377,7 @@ export default async function BlogArticle({ params }: { params: Promise<{ slug: 
       <section className="section article-wrap"><div className="shell article-layout">
         <aside className="toc" aria-label="Table of contents"><strong>In this article</strong>{article.sections.map((section, index) => <a href={`#s${index}`} key={section.heading}>{section.heading}</a>)}<a href="#faq">FAQs</a><a href="#sources">Sources</a></aside>
         <article className="article-body">
-          <p className="article-answer-first article-primary-keyword-link">This guide explains <Link href="/">{article.keyword}</Link> with practical, rights-aware checks you can use before changing a player, device, account, or network setting.</p>
+          <p className="article-answer-first article-primary-keyword-link">This guide explains {isSportsGuide ? article.keyword : <Link href="/">{article.keyword}</Link>} with practical, rights-aware checks you can use before changing a player, device, account, or network setting.</p>
           {contextualGuide && <p className="article-contextual-guide">For the closest related workflow, continue with <Link href={`/blog/${contextualGuide.slug}`}>{contextualGuide.title}</Link>; it addresses the next decision without replacing the checks on this page.</p>}
           <aside className="practical-note"><span className="eyebrow">Practical takeaway</span><h2>{note[0]}</h2><ol>{note[1].map((item) => <li key={item}>{item}</li>)}</ol></aside>
           {relationship && journey && <aside className="practical-note topic-journey" aria-label="Editorial learning path">
@@ -389,10 +397,10 @@ export default async function BlogArticle({ params }: { params: Promise<{ slug: 
             return <section id={`s${index}`} tabIndex={-1} key={section.heading}><span className="section-number">0{index + 1}</span><h2>{section.heading}</h2>{section.figure && <figure className="article-section-image"><Image src={section.figure.src} alt={section.figure.alt} width={800} height={500} sizes="(max-width: 900px) 100vw, 760px" />{section.figure.caption && <figcaption>{section.figure.caption}</figcaption>}</figure>}{section.body.map((paragraph) => <RichParagraph text={paragraph} key={paragraph} />)}{index === 1 && researchFindings.length > 0 ? <aside className="practical-note article-research"><h3>Verified delivery details</h3><ul>{researchFindings.map((finding) => <li key={finding.href}>{finding.claim} <a href={finding.href} target="_blank" rel="noreferrer">{finding.sourceLabel}</a> <span className="muted">({finding.sourceDate})</span></li>)}</ul></aside> : null}{links.length ? <p className="article-context-links">{links.map((link, linkIndex) => <span key={link.href}>{linkIndex > 0 && " · "}<Link href={link.href}>{link.label}</Link></span>)}</p> : null}</section>;
           })}
           {table && <section className="article-table"><h2 id={`${article.slug}-table-heading`}>{table.heading ?? `${article.keyword}: practical checks`}</h2><ScrollableTable labelId={`${article.slug}-table-heading`}><table><caption>{table.caption}</caption><thead><tr>{table.headers.map((header) => <th scope="col" key={header}>{header}</th>)}</tr></thead><tbody>{table.rows.map((row) => <tr key={row[0]}>{row.map((cell) => <td key={cell}>{cell}</td>)}</tr>)}</tbody></table></ScrollableTable></section>}
-          <p className="article-primary-keyword-link">After completing these checks, use the <Link href="/">{article.keyword}</Link> entry point on the Zenora IPTV homepage to compare device guidance, plan information, and support resources.</p>
+          <p className="article-primary-keyword-link">After completing these checks, use the {isSportsGuide ? article.keyword : <Link href="/">{article.keyword}</Link>} entry point on the Zenora IPTV homepage to compare device guidance, plan information, and support resources.</p>
           <section id="faq" tabIndex={-1}><span className="section-number">FAQ</span><h2>Frequently asked questions</h2>{articleFaqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</section>
           <section className="sources" id="sources" tabIndex={-1}><span className="section-number">Sources</span><h2>Sources and further reading</h2><ul>{article.sources.map((source) => <li key={source.href}><a href={source.href} target={source.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{source.label}</a></li>)}</ul></section>
-          <p className="article-context-links">For a clear next step, visit <Link href="/">Zenora IPTV</Link> to compare the relevant device guidance, plan information, and support resources before proceeding.</p>
+          {!isSportsGuide && <p className="article-context-links">For a clear next step, visit <Link href="/">Zenora IPTV</Link> to compare the relevant device guidance, plan information, and support resources before proceeding.</p>}
         </article>
       </div></section>
       <section className="section related"><div className="shell"><div className="section-head"><div className="eyebrow">Continue reading</div><h2>Related articles</h2></div><div className="guide-grid">{related.map((item) => item && <Link className="card guide-card" href={`/blog/${item.slug}`} key={item.slug}><span className="eyebrow">{categories[item.category as keyof typeof categories].name}</span><h3>{item.title}</h3><p>{item.description}</p><span className="guide-arrow">Read article →</span></Link>)}</div></div></section>

@@ -272,4 +272,44 @@ export const articleResearch: Record<string, ResearchFinding[]> = {
       sourceDate: "December 2023; accessed November 6, 2026",
     },
   ],
+  "nba-christmas-day-2026-schedule-how-to-watch": [
+    {
+      claim: "The NBA lists five games on Friday, December 25, 2026, beginning with San Antonio at New York at noon ET and ending with Denver at Golden State at 10:30 p.m. ET. Every matchup is announced for ABC, ESPN, and the ESPN App.",
+      sourceLabel: "NBA: Christmas Day schedule",
+      href: "https://www.nba.com/christmas/schedule",
+      sourceDate: "2026–27 schedule; accessed November 28, 2026",
+    },
+    {
+      claim: "The NBA says 2026 is the 19th consecutive season with a five-game Christmas Day slate. Its schedule announcement identifies San Antonio–New York as a rematch of the 2026 NBA Finals.",
+      sourceLabel: "NBA: 2026 Christmas announcement",
+      href: "https://www.nba.com/news/nba-on-christmas-day-schedule-2026-27",
+      sourceDate: "published August 11, 2026; accessed November 28, 2026",
+    },
+    {
+      claim: "ESPN's official press announcement confirms that ABC and ESPN will present the complete five-game Christmas schedule, matching the league's listed times and opponents.",
+      sourceLabel: "ESPN Press Room: Christmas broadcasts",
+      href: "https://espnpressroom.com/press-release/espn-and-abc-unveil-american-express-nba-tip-off-and-christmas-day-broadcast-schedules-for-the-2026-27-regular-season/",
+      sourceDate: "published August 2026; accessed November 28, 2026",
+    },
+  ],
+  "nfl-christmas-day-2026-schedule-how-to-watch": [
+    {
+      claim: "The NFL's official Week 16 schedule lists three Christmas Day games: Packers at Bears at 1 p.m. ET on Netflix, Bills at Broncos at 4:30 p.m. ET on Netflix, and Rams at Seahawks at 8:15 p.m. ET on FOX.",
+      sourceLabel: "NFL: official 2026 schedule by week",
+      href: "https://media.nfl.com/content/dam/communications/football-communications/2026/news/05%2014%2026%20-%202026%20NFL%20Schedule%20-%20By%20Week.pdf",
+      sourceDate: "published May 14, 2026; accessed November 28, 2026",
+    },
+    {
+      claim: "Netflix confirms that its Christmas doubleheader begins with Green Bay at Chicago and continues with Buffalo at Denver; the service does not carry the Rams–Seahawks night game listed by the NFL on FOX.",
+      sourceLabel: "Netflix: 2026 NFL schedule",
+      href: "https://www.netflix.com/tudum/features/nfl-on-netflix-schedule",
+      sourceDate: "updated November 19, 2026; accessed November 28, 2026",
+    },
+    {
+      claim: "The official NFL announcement separates the Week 16 Christmas Day Netflix doubleheader from the complete league schedule, which is essential because a third game follows on FOX.",
+      sourceLabel: "NFL: 2026 schedule announcement",
+      href: "https://media.nfl.com/football-information/2026/news/2026-nfl-schedule-announced",
+      sourceDate: "published May 14, 2026; accessed November 28, 2026",
+    },
+  ],
 };

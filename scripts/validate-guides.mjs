@@ -2,10 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 const require = createRequire(import.meta.url);
-const text = readFileSync(
+const coreText = readFileSync(
   new URL("../src/data/guides.ts", import.meta.url),
   "utf8",
 );
+const sportsText = readFileSync(new URL("../src/data/sports-guides.ts", import.meta.url), "utf8");
+const text = `${coreText}\n${sportsText}`;
 const architecturePath = new URL("../src/data/topic-architecture.ts", import.meta.url);
 const architecture = readFileSync(architecturePath, "utf8");
 const research = readFileSync(new URL("../src/data/article-research.ts", import.meta.url), "utf8");
@@ -20,11 +22,17 @@ const errors = [
 ];
 
 const typescript = require("typescript");
-const transpiled = typescript.transpileModule(text, {
+const sportsTranspiled = typescript.transpileModule(sportsText, {
+  compilerOptions: { module: typescript.ModuleKind.CommonJS },
+}).outputText;
+const sportsModule = { exports: {} };
+new Function("exports", "module", "require", sportsTranspiled)(sportsModule.exports, sportsModule, require);
+const transpiled = typescript.transpileModule(coreText, {
   compilerOptions: { module: typescript.ModuleKind.CommonJS },
 }).outputText;
 const guideModule = { exports: {} };
-new Function("exports", "module", "require", transpiled)(guideModule.exports, guideModule, require);
+const localRequire = (specifier) => specifier === "@/data/sports-guides" ? sportsModule.exports : require(specifier);
+new Function("exports", "module", "require", transpiled)(guideModule.exports, guideModule, localRequire);
 const renderedGuides = guideModule.exports.guides;
 
 function webpDimensions(path) {
@@ -60,6 +68,8 @@ for (const guide of renderedGuides) {
   const editorialText = [guide.summary, ...guide.sections.flatMap((section) => [section.heading, ...section.body]), ...guide.faqs.flat(), ...(guide.table ? [guide.table.caption, ...guide.table.headers, ...guide.table.rows.flat()] : [])]
     .join(" ").replace(/<[^>]+>/g, " ");
   wordCounts.push((editorialText.match(/[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*/g) ?? []).length);
+  const editorialWordCount = (editorialText.match(/[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*/g) ?? []).length;
+  if (guide.category === "sports" && (editorialWordCount < 2000 || editorialWordCount > 2500)) errors.push(`Sports article must contain 2000-2500 editorial words: ${guide.slug} (${editorialWordCount})`);
   if (!guide.hero) errors.push(`Missing hero image: ${guide.slug}`);
   if (guide.hero) {
     const dimensions = webpDimensions(resolve(process.cwd(), "public", guide.hero.src.slice(1)));
@@ -73,8 +83,8 @@ for (const guide of renderedGuides) {
     if (!dimensions || dimensions.width !== 800 || dimensions.height !== 500) errors.push(`Section image must be a valid 800x500 WebP: ${section.figure.src}`);
   }
 }
-if (slugs.length !== 19) errors.push(`Expected 19 blog articles, found ${slugs.length}`);
-if (titles.length !== 19) errors.push(`Expected 19 blog titles, found ${titles.length}`);
+if (slugs.length !== 21) errors.push(`Expected 21 blog articles, found ${slugs.length}`);
+if (titles.length !== 21) errors.push(`Expected 21 blog titles, found ${titles.length}`);
 const imageSources = [...text.matchAll(/["']src["']?\s*:\s*["'](\/images\/guides\/[^"']+)["']/g)].map((m) => m[1]);
 for (const source of imageSources) {
   if (!source.endsWith(".webp")) errors.push(`Guide image must be WebP: ${source}`);
@@ -96,7 +106,7 @@ for (const match of architecture.matchAll(/^  "([^"]+)": \{([\s\S]*?)\n  \},$/gm
   const slug = match[1];
   const block = match[2];
   const cluster = block.match(/cluster: "([^"]+)"/)?.[1];
-  if (!cluster || !["fundamentals", "setup", "performance", "safety"].includes(cluster)) errors.push(`Invalid topical cluster for ${slug}`);
+  if (!cluster || !["fundamentals", "setup", "performance", "safety", "sports"].includes(cluster)) errors.push(`Invalid topical cluster for ${slug}`);
   const relationshipOnly = block.replace(/pillar: "[^"]+"/, "");
   const references = [...relationshipOnly.matchAll(/"([^"]+)"/g)].map((entry) => entry[1]).filter((value) => slugs.includes(value));
   if (references.includes(slug)) errors.push(`Self-referential topical relationship: ${slug}`);

@@ -21,8 +21,8 @@ const noindexRoutes = [
   "/order/status",
   "/order/success",
 ];
-const expectedIndexableRouteCount = 42;
-const expectedBlogArticleCount = 19;
+const expectedIndexableRouteCount = 44;
+const expectedBlogArticleCount = 21;
 const genericAltPattern = /^(?:image|photo|picture|iptv image|placeholder)$/i;
 const errors = [];
 const decorativeImages = [];

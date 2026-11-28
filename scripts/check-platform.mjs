@@ -5,11 +5,12 @@ const fail = (message) => { console.error(`FAIL: ${message}`); process.exitCode 
 const sitemap = fs.readFileSync("src/app/sitemap.ts", "utf8");
 const metadata = fs.readFileSync("src/app/route-metadata.ts", "utf8");
 const guideData = fs.readFileSync("src/data/guides.ts", "utf8");
+const sportsGuideData = fs.readFileSync("src/data/sports-guides.ts", "utf8");
 const siteConfig = JSON.parse(fs.readFileSync("src/config/site.json", "utf8"));
 const nextConfig = fs.readFileSync("next.config.ts", "utf8");
 const setupSlugs = ["android", "apple-tv", "firestick", "ios", "mac", "mag", "smart-tv", "windows"];
 const publicPaths = ["/", "/pricing", "/channels", "/features", "/devices", "/how-it-works", "/trial", "/faq", "/contact", "/about", "/setup", "/troubleshooting", "/renew", "/support", "/blog"];
-const guideSlugs = [...guideData.matchAll(/"slug": "([^"]+)"/g)].map((match) => match[1]);
+const guideSlugs = [...`${guideData}\n${sportsGuideData}`.matchAll(/(?:"slug"|slug):\s*"([^"]+)"/g)].map((match) => match[1]);
 
 for (const slug of setupSlugs) if (!sitemap.includes(`"${slug}"`)) fail(`sitemap omits setup/${slug}`);
 for (const slug of guideSlugs) {

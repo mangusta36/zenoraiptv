@@ -33,10 +33,14 @@ export const categories = {
   "safety": {
     "name": "Safety & privacy",
     "description": "Practical guardrails for apps, accounts, payments, and rights-aware evaluation."
+  },
+  "sports": {
+    "name": "Live sports",
+    "description": "Verified schedules, authorized viewing options, time zones, and practical device preparation for major live events."
   }
 } as const;
 
-export const guides: Guide[] = [
+const coreGuides: Guide[] = [
   {
     "slug": "what-is-iptv",
     "category": "fundamentals",
@@ -463,7 +467,7 @@ export const guides: Guide[] = [
         "heading": "IPTV device compatibility: build the compatibility chain",
         "body": [
           "Begin with the service’s documented requirements and its authorized setup method. Then verify whether the intended player is available from that device’s official store or official developer. Finally, check the device’s operating-system version, available storage, and network connection.",
-          "Zenora’s public setup area currently provides general pages for Smart TV, Android, Fire TV, Apple TV, iOS, Windows, macOS, and MAG devices. Those pages should be used as high-level orientation; they do not independently verify every third-party player or service entitlement.",
+          "Zenora’s public setup area currently provides general pages for Smart TV, Android, Fire TV, Apple TV, iOS, Windows, macOS, and MAG devices. Those pages should be used as high-level orientation; they do not independently verify every third-party player or service entitlement. The same model-first check is useful when preparing for the <a href=\"/blog/nba-christmas-day-2026-schedule-how-to-watch\">NBA Christmas Day 2026 schedule</a> or the <a href=\"/blog/nfl-christmas-day-2026-schedule-how-to-watch\">NFL Christmas Day 2026 schedule</a>, after official broadcast access has been confirmed.",
           "Operating-system support is the broadest layer: it means the device runs a platform for which an app publisher may choose to build or distribute software. It does not establish that the app appears in that device’s store, in the user’s region, or on an older OS release. App availability is the next check. An official listing can confirm that a particular version is offered for a stated device family, but it cannot by itself prove an account is entitled to use a service or that every input method is implemented. Confirm the publisher, minimum version, and documented sign-in or import method before installing.",
           "Media playback compatibility is narrower still. After a player opens, it must be able to request the authorized source, handle any documented authentication, and decode the delivered audio and video on that model’s hardware and software. A device may therefore install an app and display a catalogue yet fail on a specific stream because the codec, profile, audio track, subtitle format, protection method, or network path is unsupported. Conversely, a compatible decoder cannot make an unavailable app or an unsupported provider workflow work. Treat each result as evidence about one layer, then test one documented authorized item and record whether failure occurs during sign-in, catalogue loading, or playback.",
           "When troubleshooting, name the layer before changing settings. An app that is absent from the official store points first to distribution or device support; a rejected sign-in points to the documented account method or account status; a catalog that loads but a selected item fails moves the investigation toward playback format, delivery, or entitlement; and failures across several trusted apps make the local connection worth checking. These are working categories, not automatic diagnoses. Preserve the exact non-sensitive message, time, device model, player version, and one controlled comparison before reinstalling or resetting anything."
@@ -1074,7 +1078,7 @@ export const guides: Guide[] = [
       {
         "heading": "Improve IPTV streaming quality: measure before tuning",
         "body": [
-          "Test at the time and place where playback fails. Note whether the device is on 2.4 GHz, 5 GHz, Ethernet, or mobile data, and whether another approved video service is affected. That small record is more useful than repeatedly toggling every setting.",
+          "Test at the time and place where playback fails. Note whether the device is on 2.4 GHz, 5 GHz, Ethernet, or mobile data, and whether another approved video service is affected. That small record is more useful than repeatedly toggling every setting. For an event-specific preflight, apply the same controlled check to the <a href=\"/blog/nba-christmas-day-2026-schedule-how-to-watch\">NBA Christmas Day viewing guide</a> or the <a href=\"/blog/nfl-christmas-day-2026-schedule-how-to-watch\">NFL Christmas Day viewing guide</a> only after confirming the official broadcaster and account access.",
           "If Ethernet is practical and the device supports it, it offers a direct comparison point. If Wi-Fi is necessary, distance, walls, neighboring networks, and router placement can all change results, sometimes substantially between rooms and different times of day in the same home.",
           "Build a baseline before trying to improve anything. Choose one authorized live item or on-demand item that normally shows the symptom, write down the time, and watch long enough to see whether it starts promptly, changes rendition, pauses, loses sound, or freezes. Note the display model, operating-system version, player version, and connection type. Then run one comparison: the same item on the same device closer to the access point, through a supported wired adapter, or on another approved device. Keep the account, player, and title unchanged. A comparison that removes the symptom is evidence worth following; one that makes no difference is useful too. A router’s headline plan speed, a single speed-test result, and a resolution badge are not substitutes for this controlled viewing test. They describe parts of the system, while the baseline records the experience you are trying to improve."
           ,"Make the baseline repeatable. Do not compare a quiet weekday morning with a crowded evening and call the difference a router fix. Repeat a short observation under comparable conditions, using the same display input and any receiver or soundbar normally in the chain. Note whether the device has recently changed networks, resumed from sleep, updated an app, or been moved. These facts do not identify a cause alone, but they stop a later result from being attributed to the wrong change. If you use a speed test, treat it as a snapshot from that device or router to that test destination. Pair it with the real playback observation rather than using it to overrule what the player actually does."
@@ -2055,7 +2059,7 @@ export const guides: Guide[] = [
           "Build a small time log over several days: start and end time, affected title, connection, household activity, and whether a second reputable streaming app showed the same issue. Repeat at least one morning or afternoon baseline and one evening comparison. This distinguishes a recurring window from random interruptions. It also avoids blaming an upstream service when a scheduled backup, game download, security camera upload, or crowded local radio channel is consuming capacity at home.",
           "For one test, pause optional transfers on devices you control while leaving ordinary network security in place. Do not disable encryption, firewalls, or automatic security updates. If playback improves, reintroduce activities individually or use the router’s documented traffic view to identify demand. If nothing changes, the timing may relate to neighborhood access, ISP routing, a content-delivery path, or source capacity. Only the responsible operator can confirm those upstream conditions.",
           "Compare Wi-Fi and a supported wired connection during the same problem window if practical. Improvement over Ethernet is evidence about the local wireless segment, not proof of internet congestion. Identical failures over both connections make the radio path less likely but do not rule out the router. Similarly, a speed test to a nearby server can look excellent while the route to the media host has different latency, loss, or congestion. The FCC’s broadband measurement work treats speed, latency, and packet loss as distinct metrics, which is why one headline number is incomplete.",
-          "Live events are especially sensitive because the player cannot fetch media that has not yet been produced, and low-delay modes intentionally keep less reserve. Compare an on-demand title and another authorized live item during the event. If only one event fails across networks and supported devices, provide the exact time and item to the service. Resist repeated refreshes or simultaneous logins that could trigger account limits and obscure the original symptom."
+          "Live events are especially sensitive because the player cannot fetch media that has not yet been produced, and low-delay modes intentionally keep less reserve. Compare an on-demand title and another authorized live item during the event. If only one event fails across networks and supported devices, provide the exact time and item to the service. Resist repeated refreshes or simultaneous logins that could trigger account limits and obscure the original symptom. Apply this controlled preflight to the <a href=\"/blog/nba-christmas-day-2026-schedule-how-to-watch\">NBA Christmas Day schedule</a> or the <a href=\"/blog/nfl-christmas-day-2026-schedule-how-to-watch\">NFL Christmas Day schedule</a> only after verifying the announced broadcaster and account entitlement."
         ],
         "figure": {
           "src": "/images/guides/iptv-buffering-peak-hour.webp",
@@ -3664,6 +3668,10 @@ export const guides: Guide[] = [
     }
   }
 ];
+
+import { sportsGuides } from "@/data/sports-guides";
+
+export const guides: Guide[] = [...coreGuides, ...sportsGuides];
 
 export const guideBySlug = (slug: string) =>
   guides.find((g) => g.slug === slug);

@@ -20,16 +20,23 @@ const baseURL = providedBaseURL ?? `http://127.0.0.1:${port}`;
 function loadGuides() {
   const typescript = require("typescript");
   const source = readFileSync(resolve(root, "src/data/guides.ts"), "utf8");
+  const sportsSource = readFileSync(resolve(root, "src/data/sports-guides.ts"), "utf8");
+  const sportsTranspiled = typescript.transpileModule(sportsSource, {
+    compilerOptions: { module: typescript.ModuleKind.CommonJS },
+  }).outputText;
+  const sportsModule = { exports: {} };
+  new Function("exports", "module", "require", sportsTranspiled)(sportsModule.exports, sportsModule, require);
   const transpiled = typescript.transpileModule(source, {
     compilerOptions: { module: typescript.ModuleKind.CommonJS },
   }).outputText;
   const guideModule = { exports: {} };
-  new Function("exports", "module", "require", transpiled)(guideModule.exports, guideModule, require);
+  const localRequire = (specifier) => specifier === "@/data/sports-guides" ? sportsModule.exports : require(specifier);
+  new Function("exports", "module", "require", transpiled)(guideModule.exports, guideModule, localRequire);
   return guideModule.exports.guides;
 }
 
 const guides = loadGuides();
-if (guides.length !== 19) throw new Error(`Expected 19 guides, found ${guides.length}.`);
+if (guides.length !== 21) throw new Error(`Expected 21 guides, found ${guides.length}.`);
 const guideSlugs = new Set(guides.map((guide) => guide.slug));
 const normalize = (value = "") => value.replace(/\s+/g, " ").trim();
 const comparable = (value = "") => normalize(value).toLocaleLowerCase("en-US");
@@ -109,7 +116,12 @@ try {
       if (!html.includes(`href="${expectedCanonical}"`) && !html.includes(`href='${expectedCanonical}'`)) serverErrors.push("server HTML canonical is missing or incorrect");
       if (staleOrigins.some((origin) => html.includes(origin))) serverErrors.push("server HTML contains a stale or non-www production origin");
       const anchorPattern = new RegExp(`<a[^>]+href=["']\/["'][^>]*>\\s*${escapeRegExp(guide.keyword)}\\s*<\\/a>`, "gi");
-      if ((articleHtml.match(anchorPattern) ?? []).length < 2) serverErrors.push("server HTML has fewer than two exact primary-keyword homepage anchors");
+      const primaryAnchorCount = (articleHtml.match(anchorPattern) ?? []).length;
+      const brandAnchorCount = (articleHtml.match(/<a[^>]+href=["']\/["'][^>]*>\s*Zenora IPTV\s*<\/a>/gi) ?? []).length;
+      if (guide.category === "sports") {
+        if (primaryAnchorCount !== 0) serverErrors.push(`server HTML has ${primaryAnchorCount} sports-keyword homepage anchors; expected zero`);
+        if (brandAnchorCount !== 2) serverErrors.push(`server HTML has ${brandAnchorCount} exact branded homepage anchors; expected two`);
+      } else if (primaryAnchorCount < 2) serverErrors.push("server HTML has fewer than two exact primary-keyword homepage anchors");
       const contextualPattern = /<a[^>]+href=["']\/blog\/([^"'#?]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
       const rawContextual = [...articleHtml.matchAll(contextualPattern)].filter((match) => match[1] !== guide.slug);
       if (!rawContextual.length) serverErrors.push("server HTML has no contextual link to another article");
@@ -145,6 +157,15 @@ try {
             excluded: Boolean(anchor.closest("header, footer, .breadcrumbs, .topic-journey, .related")),
             html: anchor.outerHTML,
           }));
+        const brandAnchors = [...article.querySelectorAll('a[href="/"]')]
+          .filter((anchor) => clean(anchor.textContent ?? "") === "Zenora IPTV")
+          .map((anchor) => ({
+            href: anchor.getAttribute("href") ?? "",
+            visible: isVisible(anchor),
+            paragraph: clean(anchor.closest("p")?.textContent ?? ""),
+            sectionIndex: [...article.querySelectorAll(':scope > section[id^="s"]')].indexOf(anchor.closest('section[id^="s"]')),
+            html: anchor.outerHTML,
+          }));
         const contextualAnchors = [...article.querySelectorAll('a[href^="/blog/"]')]
           .filter((anchor) => !anchor.closest(".topic-journey") && new URL(anchor.href).pathname !== location.pathname)
           .map((anchor) => ({ href: anchor.getAttribute("href") ?? "", text: clean(anchor.textContent ?? ""), visible: isVisible(anchor), html: anchor.outerHTML }));
@@ -154,6 +175,7 @@ try {
           h1Count: document.querySelectorAll("h1").length,
           headings,
           primaryAnchors,
+          brandAnchors,
           contextualAnchors,
           relatedCount: main.querySelectorAll('.related a[href^="/blog/"]').length,
           topicJourneyCount: article.querySelectorAll('.topic-journey a[href^="/blog/"]').length,
@@ -172,16 +194,27 @@ try {
       if (matchedKeywords.length !== 5) browserErrors.push(`only ${matchedKeywords.length}/5 assigned phrases appear in visible editorial headings`);
       if (!headingText.some((heading) => heading.includes(comparable(guide.keyword)))) browserErrors.push("primary keyword is absent from visible editorial headings");
       if (dom.h1Count !== 1) browserErrors.push(`page has ${dom.h1Count} H1 elements`);
-      if (dom.primaryAnchors.length < 2) browserErrors.push(`found ${dom.primaryAnchors.length}/2 primary-keyword homepage anchors`);
-      if (dom.primaryAnchors.some((anchor) => anchor.href !== "/" || canonicalFor(anchor.href) !== `${productionOrigin}/`)) browserErrors.push("a primary-keyword anchor does not resolve to the canonical homepage");
-      if (dom.primaryAnchors.some((anchor) => !anchor.visible || anchor.excluded)) browserErrors.push("a primary-keyword anchor is hidden or in an excluded region");
-      if (new Set(dom.primaryAnchors.slice(0, 2).map((anchor) => anchor.paragraph)).size < 2) browserErrors.push("the two primary-keyword anchors are not in distinct paragraphs");
+      if (guide.category === "sports") {
+        if (dom.primaryAnchors.length !== 0) browserErrors.push(`found ${dom.primaryAnchors.length} sports-keyword homepage anchors; expected zero`);
+        if (dom.brandAnchors.length !== 2) browserErrors.push(`found ${dom.brandAnchors.length}/2 exact branded homepage anchors`);
+        if (dom.brandAnchors.some((anchor) => anchor.href !== "/" || !anchor.visible)) browserErrors.push("a branded sports homepage anchor is hidden or has the wrong destination");
+        if (new Set(dom.brandAnchors.map((anchor) => anchor.paragraph)).size !== 2) browserErrors.push("the two branded sports anchors are not in distinct paragraphs");
+        if (!(dom.brandAnchors[0]?.sectionIndex >= 1 && dom.brandAnchors[0]?.sectionIndex <= 2)) browserErrors.push("the first branded sports anchor is not in the first 20–30% of editorial sections");
+        if (!(dom.brandAnchors[1]?.sectionIndex >= 5 && dom.brandAnchors[1]?.sectionIndex <= 6)) browserErrors.push("the second branded sports anchor is not in the final 25–30% of editorial sections");
+      } else {
+        if (dom.primaryAnchors.length < 2) browserErrors.push(`found ${dom.primaryAnchors.length}/2 primary-keyword homepage anchors`);
+        if (dom.primaryAnchors.some((anchor) => anchor.href !== "/" || canonicalFor(anchor.href) !== `${productionOrigin}/`)) browserErrors.push("a primary-keyword anchor does not resolve to the canonical homepage");
+        if (dom.primaryAnchors.some((anchor) => !anchor.visible || anchor.excluded)) browserErrors.push("a primary-keyword anchor is hidden or in an excluded region");
+        if (new Set(dom.primaryAnchors.slice(0, 2).map((anchor) => anchor.paragraph)).size < 2) browserErrors.push("the two primary-keyword anchors are not in distinct paragraphs");
+      }
       if (!dom.contextualAnchors.length) browserErrors.push("no editorial-body link points to another article");
       if (dom.contextualAnchors.some((anchor) => !anchor.visible || !anchor.text || ["click here", "read more", "learn more"].includes(anchor.text.toLowerCase()))) browserErrors.push("a contextual article link is hidden or has generic/empty text");
       if (dom.relatedCount !== expectedRelated) browserErrors.push(`Related Articles has ${dom.relatedCount} links; expected ${expectedRelated}`);
       if (dom.topicJourneyCount < 1) browserErrors.push("Topic Journey has no article links");
       const editorialWordCount = words(dom.wordText).length;
-      if (editorialWordCount < 2_500) browserErrors.push(`editorial word count is ${editorialWordCount}; expected at least 2500`);
+      if (guide.category === "sports") {
+        if (editorialWordCount < 2_000 || editorialWordCount > 2_500) browserErrors.push(`editorial word count is ${editorialWordCount}; expected 2000-2500`);
+      } else if (editorialWordCount < 2_500) browserErrors.push(`editorial word count is ${editorialWordCount}; expected at least 2500`);
       if (dom.imageCount < expectedImages) browserErrors.push(`page has ${dom.imageCount} images; expected at least ${expectedImages}`);
       if (dom.faqCount < 1 || !dom.jsonLd.includes('"FAQPage"') || !dom.jsonLd.includes('"BlogPosting"')) browserErrors.push("FAQ or article structured data is missing");
       if (dom.canonical !== expectedCanonical) browserErrors.push(`canonical is ${dom.canonical || "missing"}; expected ${expectedCanonical}`);
@@ -203,6 +236,7 @@ try {
         browserErrors,
         headings: matchedKeywords,
         primaryAnchors: dom.primaryAnchors,
+        brandAnchors: dom.brandAnchors,
         contextualAnchors: dom.contextualAnchors,
         relatedCount: dom.relatedCount,
         topicJourneyCount: dom.topicJourneyCount,
@@ -212,7 +246,7 @@ try {
       });
     } catch (error) {
       browserErrors.push(`browser verification failed: ${error.message}`);
-      records.push({ guide, serverErrors, browserErrors, headings: [], primaryAnchors: [], contextualAnchors: [], relatedCount: 0, topicJourneyCount: 0, editorialWordCount: 0, imageCount: 0, canonical: "" });
+      records.push({ guide, serverErrors, browserErrors, headings: [], primaryAnchors: [], brandAnchors: [], contextualAnchors: [], relatedCount: 0, topicJourneyCount: 0, editorialWordCount: 0, imageCount: 0, canonical: "" });
     }
   }
 
@@ -278,12 +312,12 @@ Generated by \`npm run verify:blog-keywords\` against the local production build
 
 ## Verification layers
 
-- Server-rendered HTML: ${records.filter((record) => !record.serverErrors.length).length}/19 PASS.
-- Browser DOM: ${records.filter((record) => !record.browserErrors.length).length}/19 PASS.
+- Server-rendered HTML: ${records.filter((record) => !record.serverErrors.length).length}/21 PASS.
+- Browser DOM: ${records.filter((record) => !record.browserErrors.length).length}/21 PASS.
 - Primary-keyword click: ${globalErrors.some((error) => error.includes("primary-keyword")) ? "FAIL" : "PASS"} (\`/blog/what-is-iptv\` → \`/\`).
 - Contextual article click: ${globalErrors.some((error) => error.includes("contextual")) ? "FAIL" : "PASS"} (\`/blog/device-compatibility\` → \`${deviceRecord?.contextualAnchors[0]?.href ?? "missing"}\`).
 
-## Results for all 19 articles
+## Results for all 21 articles
 
 | Article | Primary keyword | Five verified heading phrases | Homepage anchors | Contextual article links | Browser | Overall |
 | --- | --- | --- | ---: | ---: | --- | --- |
@@ -307,16 +341,16 @@ The device-compatibility article now has ${deviceRecord?.contextualAnchors.lengt
 
 ## Remaining failures
 
-${failedRecords.length || globalErrors.length ? [...failedRecords.flatMap((record) => [...record.serverErrors.map((error) => `- /blog/${record.guide.slug} server HTML: ${error}`), ...record.browserErrors.map((error) => `- /blog/${record.guide.slug} browser DOM: ${error}`)]), ...globalErrors.map((error) => `- Click verification: ${error}`)].join("\n") : "None. All 19 article rows pass every mandatory check."}
+${failedRecords.length || globalErrors.length ? [...failedRecords.flatMap((record) => [...record.serverErrors.map((error) => `- /blog/${record.guide.slug} server HTML: ${error}`), ...record.browserErrors.map((error) => `- /blog/${record.guide.slug} browser DOM: ${error}`)]), ...globalErrors.map((error) => `- Click verification: ${error}`)].join("\n") : "None. All 21 article rows pass every mandatory check."}
 `;
   await writeFile(reportPath, report);
 
-  if (rows.length !== 19) globalErrors.push(`Evidence CSV has ${rows.length} data rows; expected 19.`);
+  if (rows.length !== 21) globalErrors.push(`Evidence CSV has ${rows.length} data rows; expected 21.`);
   if (failedRecords.length || globalErrors.length) {
     console.error([...failedRecords.flatMap((record) => [...record.serverErrors.map((error) => `${record.guide.slug} server: ${error}`), ...record.browserErrors.map((error) => `${record.guide.slug} browser: ${error}`)]), ...globalErrors].map((error) => `FAIL: ${error}`).join("\n"));
     process.exitCode = 1;
   } else {
-    console.log("Blog keyword/link verification passed: 19/19 server-rendered HTML checks and 19/19 browser DOM checks.");
+    console.log("Blog keyword/link verification passed: 21/21 server-rendered HTML checks and 21/21 browser DOM checks.");
     console.log("Representative click checks passed: primary keyword → homepage; device compatibility → contextual article.");
     console.log(`Evidence written to ${csvPath} and ${reportPath}.`);
   }

@@ -137,7 +137,8 @@ try {
         contextualLinks: article.querySelectorAll('section[id^="s"] a[href^="/"]').length,
         escapedLinks: article.textContent?.includes('<a href="') ?? false,
       }));
-      if (articleResult.brandLinks !== 1) fail(`${route} has ${articleResult.brandLinks} exact Zenora IPTV body links; expected one.`);
+      const expectedBrandLinks = route.includes("christmas-day-2026-schedule-how-to-watch") ? 2 : 1;
+      if (articleResult.brandLinks !== expectedBrandLinks) fail(`${route} has ${articleResult.brandLinks} exact Zenora IPTV body links; expected ${expectedBrandLinks}.`);
       if (articleResult.contextualLinks < 2) fail(`${route} has only ${articleResult.contextualLinks} contextual section links; expected at least two.`);
       if (articleResult.escapedLinks) fail(`${route} renders escaped anchor markup in editorial text.`);
     }
@@ -184,6 +185,39 @@ try {
     .sort((a, b) => `${a.source}|${a.destination}|${a.anchor}|${a.context}|${a.rel}`.localeCompare(`${b.source}|${b.destination}|${b.anchor}|${b.context}|${b.rel}`));
   const linkCsv = `${linkHeaders.join(",")}\n${dedupedLinks.map((record) => [record.source, record.destination, record.anchor, record.context, record.rel].map(csv).join(",")).join("\n")}\n`;
   await writeFile(resolve("docs/audits/ZENORA-INTERNAL-LINK-AUDIT.csv"), linkCsv);
+
+  const indexablePaths = new Set(sitemapPaths.map((route) => new URL(route, productionOrigin).pathname));
+  const adjacency = new Map([...indexablePaths].map((path) => [path, new Set()]));
+  for (const link of dedupedLinks) {
+    const source = new URL(link.source, productionOrigin).pathname;
+    const destination = new URL(link.destination, productionOrigin).pathname;
+    if (indexablePaths.has(source) && indexablePaths.has(destination) && source !== destination) adjacency.get(source)?.add(destination);
+  }
+  const depths = new Map([["/", 0]]);
+  const queue = ["/"];
+  while (queue.length) {
+    const source = queue.shift();
+    for (const destination of adjacency.get(source) ?? []) {
+      if (!depths.has(destination)) {
+        depths.set(destination, depths.get(source) + 1);
+        queue.push(destination);
+      }
+    }
+  }
+  const graphHeaders = ["url", "incoming_links", "outgoing_links", "unique_linking_pages", "contextual_editorial_incoming", "navigation_incoming", "footer_incoming", "crawl_depth_from_home", "status", "canonical"];
+  const graphRows = [...indexablePaths].sort().map((path) => {
+    const incomingLinks = dedupedLinks.filter((link) => new URL(link.destination, productionOrigin).pathname === path && new URL(link.source, productionOrigin).pathname !== path);
+    const outgoingLinks = dedupedLinks.filter((link) => new URL(link.source, productionOrigin).pathname === path && new URL(link.destination, productionOrigin).pathname !== path);
+    const pageRecord = indexableRecords.find((record) => new URL(record.route, productionOrigin).pathname === path);
+    return [path, incomingLinks.length, outgoingLinks.length, new Set(incomingLinks.map((link) => link.source)).size, incomingLinks.filter((link) => link.context === "article-body").length, incomingLinks.filter((link) => link.context === "navigation").length, incomingLinks.filter((link) => link.context === "footer").length, depths.get(path) ?? "UNREACHABLE", pageRecord?.status ?? "", pageRecord?.canonical ?? ""];
+  });
+  await writeFile(resolve("docs/audits/ZENORA-INTERNAL-LINK-GRAPH.csv"), `${graphHeaders.join(",")}\n${graphRows.map((row) => row.map(csv).join(",")).join("\n")}\n`);
+
+  for (const slug of ["nba-christmas-day-2026-schedule-how-to-watch", "nfl-christmas-day-2026-schedule-how-to-watch"]) {
+    const path = `/blog/${slug}`;
+    const editorialIncomingSources = new Set(dedupedLinks.filter((link) => new URL(link.destination, productionOrigin).pathname === path && link.context === "article-body" && link.source !== path).map((link) => link.source));
+    if (editorialIncomingSources.size < 3) fail(`${path} has contextual editorial incoming links from ${editorialIncomingSources.size} pages; expected at least three.`);
+  }
 
   const contextCounts = Object.fromEntries([...new Set(dedupedLinks.map((record) => record.context))].sort().map((name) => [name, dedupedLinks.filter((record) => record.context === name).length]));
   const contextTotal = Object.values(contextCounts).reduce((sum, count) => sum + count, 0);

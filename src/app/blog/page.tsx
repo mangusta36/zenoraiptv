@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
 };
 
-const featuredSlug = "what-is-iptv";
+const featuredSlug = "nba-christmas-day-2026-schedule-how-to-watch";
 
 export default async function Blog({
   searchParams,

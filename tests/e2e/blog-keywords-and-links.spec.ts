@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { guides } from "../../src/data/guides";
 import { siteOrigin } from "../../src/config/site";
 
-test("all 19 articles expose verified heading phrases and editorial links", async ({ page, request }) => {
+test("all 21 articles expose verified heading phrases and editorial links", async ({ page, request }) => {
   test.setTimeout(120_000);
 
   for (const guide of guides) {
@@ -19,13 +19,25 @@ test("all 19 articles expose verified heading phrases and editorial links", asyn
     }
 
     const primaryAnchors = article.getByRole("link", { name: guide.keyword, exact: true });
-    await expect(primaryAnchors).toHaveCount(2);
-    await expect(primaryAnchors.nth(0)).toBeVisible();
-    await expect(primaryAnchors.nth(1)).toBeVisible();
-    await expect(primaryAnchors.nth(0)).toHaveAttribute("href", "/");
-    await expect(primaryAnchors.nth(1)).toHaveAttribute("href", "/");
-    const primaryParagraphs = await primaryAnchors.evaluateAll((anchors) => anchors.map((anchor) => anchor.closest("p")?.textContent?.replace(/\s+/g, " ").trim() ?? ""));
-    expect(new Set(primaryParagraphs).size, `${guide.slug}: primary anchors must be in separate paragraphs`).toBe(2);
+    if (guide.category === "sports") {
+      await expect(primaryAnchors).toHaveCount(0);
+      const brandAnchors = article.getByRole("link", { name: "Zenora IPTV", exact: true });
+      await expect(brandAnchors).toHaveCount(2);
+      await expect(brandAnchors.nth(0)).toBeVisible();
+      await expect(brandAnchors.nth(1)).toBeVisible();
+      await expect(brandAnchors.nth(0)).toHaveAttribute("href", "/");
+      await expect(brandAnchors.nth(1)).toHaveAttribute("href", "/");
+      const brandParagraphs = await brandAnchors.evaluateAll((anchors) => anchors.map((anchor) => anchor.closest("p")?.textContent?.replace(/\s+/g, " ").trim() ?? ""));
+      expect(new Set(brandParagraphs).size, `${guide.slug}: branded anchors must be in separate paragraphs`).toBe(2);
+    } else {
+      await expect(primaryAnchors).toHaveCount(2);
+      await expect(primaryAnchors.nth(0)).toBeVisible();
+      await expect(primaryAnchors.nth(1)).toBeVisible();
+      await expect(primaryAnchors.nth(0)).toHaveAttribute("href", "/");
+      await expect(primaryAnchors.nth(1)).toHaveAttribute("href", "/");
+      const primaryParagraphs = await primaryAnchors.evaluateAll((anchors) => anchors.map((anchor) => anchor.closest("p")?.textContent?.replace(/\s+/g, " ").trim() ?? ""));
+      expect(new Set(primaryParagraphs).size, `${guide.slug}: primary anchors must be in separate paragraphs`).toBe(2);
+    }
 
     const contextualAnchors = article.locator('a[href^="/blog/"]').filter({ visible: true }).filter({ hasNot: page.locator(".topic-journey a") });
     const contextual = article.locator('.article-contextual-guide a[href^="/blog/"]');

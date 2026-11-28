@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-const guides = ["what-is-iptv", "m3u-playlists-explained", "device-compatibility", "fire-tv-setup-checklist", "iptv-troubleshooting", "improve-streaming-quality", "iptv-security-privacy", "choosing-an-iptv-subscription", "what-is-an-iptv-player", "android-tv-google-tv-iptv", "iptv-buffering-causes", "ethernet-vs-wifi-streaming", "samsung-smart-tv-iptv", "apple-tv-iptv-compatibility", "iptv-epg-not-working", "m3u-playlist-not-loading", "iptv-black-screen-no-sound", "fire-tv-vs-android-tv", "iptv-login-authentication-errors"];
+const guides = ["what-is-iptv", "m3u-playlists-explained", "device-compatibility", "fire-tv-setup-checklist", "iptv-troubleshooting", "improve-streaming-quality", "iptv-security-privacy", "choosing-an-iptv-subscription", "what-is-an-iptv-player", "android-tv-google-tv-iptv", "iptv-buffering-causes", "ethernet-vs-wifi-streaming", "samsung-smart-tv-iptv", "apple-tv-iptv-compatibility", "iptv-epg-not-working", "m3u-playlist-not-loading", "iptv-black-screen-no-sound", "fire-tv-vs-android-tv", "iptv-login-authentication-errors", "nba-christmas-day-2026-schedule-how-to-watch", "nfl-christmas-day-2026-schedule-how-to-watch"];
 
 for (const slug of guides) {
   test(`article body has the Zenora IPTV homepage link: ${slug}`, async ({ page }) => {
     await page.goto(`/blog/${slug}`, { waitUntil: "domcontentloaded" });
-    const link = page.locator("article.article-body").getByRole("link", { name: "Zenora IPTV", exact: true });
+    const links = page.locator("article.article-body").getByRole("link", { name: "Zenora IPTV", exact: true });
+    const expectedCount = slug.includes("christmas-day-2026-schedule-how-to-watch") ? 2 : 1;
+    await expect(links).toHaveCount(expectedCount);
+    const link = links.first();
     await expect(link).toHaveAttribute("href", "/");
     await expect(link).toBeVisible();
     await link.focus();

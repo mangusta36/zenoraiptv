@@ -1,4 +1,4 @@
-export type TopicCluster = "fundamentals" | "setup" | "performance" | "safety";
+export type TopicCluster = "fundamentals" | "setup" | "performance" | "safety" | "sports";
 
 export type ArticleRelationship = {
   cluster: TopicCluster;
@@ -42,6 +42,12 @@ export const clusterJourneys: Record<TopicCluster, {
     summary: "Evaluate terms, rights, account protection, trial conditions, and verified support separately from a player or device claim.",
     nextStep: "Review subscription terms before payment and use verified private support for account recovery.",
   },
+  sports: {
+    name: "Live sports viewing guides",
+    hub: "/blog?category=sports",
+    summary: "Use verified league schedules, authorized broadcasters, local time conversions, and device preflight checks to plan major live events.",
+    nextStep: "Confirm the official schedule and your exact broadcaster entitlement close to game day.",
+  },
 };
 
 // This is the single relationship layer. Article content continues to live in guides.ts.
@@ -65,4 +71,6 @@ export const articleRelationships: Record<string, ArticleRelationship> = {
   "iptv-login-authentication-errors": { cluster: "performance", pillar: "iptv-troubleshooting", prerequisites: ["iptv-troubleshooting"], successor: "iptv-security-privacy", supporting: ["m3u-playlist-not-loading"], crossCluster: ["choosing-an-iptv-subscription"], primaryQuery: "IPTV login authentication errors", secondaryQuery: "IPTV login failed", excludedQuery: "playlist parsing errors" },
   "iptv-security-privacy": { cluster: "safety", pillar: "iptv-security-privacy", prerequisites: [], successor: "choosing-an-iptv-subscription", supporting: ["choosing-an-iptv-subscription", "iptv-login-authentication-errors"], crossCluster: ["what-is-an-iptv-player"], primaryQuery: "IPTV security and privacy", secondaryQuery: "protect IPTV account", excludedQuery: "subscription pricing" },
   "choosing-an-iptv-subscription": { cluster: "safety", pillar: "iptv-security-privacy", prerequisites: ["iptv-security-privacy"], successor: "iptv-login-authentication-errors", supporting: ["iptv-login-authentication-errors"], crossCluster: ["device-compatibility"], primaryQuery: "how to choose an IPTV subscription", secondaryQuery: "IPTV subscription checklist", excludedQuery: "technical playback troubleshooting" },
+  "nba-christmas-day-2026-schedule-how-to-watch": { cluster: "sports", pillar: "nba-christmas-day-2026-schedule-how-to-watch", prerequisites: [], successor: "nfl-christmas-day-2026-schedule-how-to-watch", supporting: ["device-compatibility", "improve-streaming-quality"], crossCluster: ["iptv-buffering-causes"], primaryQuery: "NBA Christmas Day 2026", secondaryQuery: "how to watch NBA Christmas games 2026", excludedQuery: "NFL Christmas Day 2026" },
+  "nfl-christmas-day-2026-schedule-how-to-watch": { cluster: "sports", pillar: "nfl-christmas-day-2026-schedule-how-to-watch", prerequisites: [], successor: "nba-christmas-day-2026-schedule-how-to-watch", supporting: ["device-compatibility", "ethernet-vs-wifi-streaming"], crossCluster: ["iptv-buffering-causes"], primaryQuery: "NFL Christmas Day 2026", secondaryQuery: "how to watch NFL Christmas games 2026", excludedQuery: "NBA Christmas Day 2026" },
 };

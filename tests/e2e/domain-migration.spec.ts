@@ -21,7 +21,7 @@ test("representative routes emit only the canonical www production origin", asyn
 test("sitemap and robots use the canonical www origin", async ({ request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  expect(locations).toHaveLength(42);
+  expect(locations).toHaveLength(44);
   expect(locations.every((location) => new URL(location).origin === canonicalOrigin)).toBeTruthy();
   expect(sitemap).not.toContain("zenoraiptv.tv");
   expect(sitemap).not.toContain("https://zenoratv.vip");
