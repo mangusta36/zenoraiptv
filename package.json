@@ -13,6 +13,7 @@
     "validate:links": "node scripts/validate-internal-links.mjs",
     "verify:blog-keywords": "node scripts/verify-blog-keywords-and-links.mjs",
     "verify:image-alt": "node scripts/verify-image-alt.mjs",
+    "verify:images": "node scripts/verify-rendered-images.mjs",
     "verify:duplicates": "node scripts/audit-article-similarity.mjs",
     "test:static": "node scripts/check-platform.mjs",
     "check:budget": "node scripts/check-build-budget.mjs",

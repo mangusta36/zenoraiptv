@@ -34,6 +34,18 @@ test("sports guides render complete crawler-visible content without horizontal o
       await expect(page.locator('article.article-body a[href="/"]', { hasText: /Christmas Day 2026/ })).toHaveCount(0);
       await expect(page.locator("script[type='application/ld+json']")).not.toHaveCount(0);
       await expect(page.locator(".article-section-image img")).toHaveCount(8);
+      const images = page.locator("img");
+      await expect(images).toHaveCount(9);
+      for (let index = 0; index < await images.count(); index += 1) {
+        const image = images.nth(index);
+        await image.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0 && element.naturalHeight > 0))
+          .toBe(true);
+        await expect(image).toBeVisible();
+        await expect(image).not.toHaveAttribute("src", /\/_next\/image/);
+        await image.evaluate((element) => element.decode());
+      }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `${slug} overflow at ${viewport.width}px`).toBeLessThanOrEqual(1);
     }

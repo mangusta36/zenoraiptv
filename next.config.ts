@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
     ] }];
   },
   images: {
+    // Vercel's optimizer can return a billing/quota 402 even when the source
+    // asset exists. The repository already ships appropriately sized WebP
+    // files, so serve them directly and keep image delivery deterministic.
+    unoptimized: true,
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com', pathname: '/**' }],
   },
