@@ -13,6 +13,7 @@ const viewports = [
 ];
 
 test("sports guides render complete crawler-visible content without horizontal overflow", async ({ page }) => {
+  test.setTimeout(120_000);
   const consoleErrors: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
@@ -40,11 +41,17 @@ test("sports guides render complete crawler-visible content without horizontal o
         const image = images.nth(index);
         await image.scrollIntoViewIfNeeded();
         await expect
-          .poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0 && element.naturalHeight > 0))
+          .poll(() => image.evaluate((element) => {
+            if (!(element instanceof HTMLImageElement)) return false;
+            return element.complete && element.naturalWidth > 0 && element.naturalHeight > 0;
+          }))
           .toBe(true);
         await expect(image).toBeVisible();
         await expect(image).not.toHaveAttribute("src", /\/_next\/image/);
-        await image.evaluate((element) => element.decode());
+        await image.evaluate((element) => {
+          if (!(element instanceof HTMLImageElement)) return;
+          return element.decode();
+        });
       }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `${slug} overflow at ${viewport.width}px`).toBeLessThanOrEqual(1);

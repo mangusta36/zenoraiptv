@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
         destination: 'https://www.zenoratv.vip/:path*',
         permanent: true,
       },
+      // Preserve legacy article signals instead of serving soft 404s.
+      { source: '/blog/device-compatibility-208', destination: '/blog/device-compatibility', permanent: true },
+      { source: '/blog/device-compatibility-8', destination: '/blog/device-compatibility', permanent: true },
+      { source: '/blog/ethernet-vs-wifi-streaming-523', destination: '/blog/ethernet-vs-wifi-streaming', permanent: true },
       { source: '/guides/category/fundamentals', destination: '/blog?category=fundamentals', permanent: true },
       { source: '/guides/category/setup', destination: '/blog?category=setup', permanent: true },
       { source: '/guides/category/performance', destination: '/blog?category=performance', permanent: true },

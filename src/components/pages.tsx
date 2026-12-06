@@ -823,6 +823,17 @@ export function Contact({ trial = false }) {
   );
 }
 export function Setup({ device, steps }: { device: string; steps: string[] }) {
+  const details: Record<string, { intro: string; checks: string[]; keyword: string }> = {
+    "Fire TV Stick": { intro: "Fire TV setup depends on the exact Fire OS model, regional app availability, and the player’s supported connection method.", checks: ["Record the Fire TV model and Fire OS version.", "Use the Amazon Appstore or the player publisher’s documented source.", "Test a known-good app before diagnosing a service-specific issue."], keyword: "Fire TV Stick IPTV setup" },
+    Android: { intro: "Android phones, tablets, boxes, and Android TV devices do not share the same interface or app support, so identify the platform before configuring a player.", checks: ["Confirm whether the device runs Android TV, Google TV, or mobile Android.", "Check the TV-compatible or mobile app listing from its official publisher.", "Keep the supplied connection format private while testing one authorized title."], keyword: "Android IPTV setup" },
+    "Apple TV": { intro: "Apple TV setup starts with the exact tvOS generation and App Store availability, followed by the connection format documented for the authorized service.", checks: ["Confirm the Apple TV model and current tvOS version.", "Install a compatible player from the official App Store listing.", "Use a known-good authorized stream to separate device playback from account configuration."], keyword: "Apple TV IPTV setup" },
+    "Smart TV": { intro: "Smart TV compatibility varies by manufacturer, model year, region, and operating system. A brand name alone does not confirm that a player is supported.", checks: ["Record the exact TV model, platform, region, and software version.", "Verify the player listing in the television’s official app store.", "Check network playback in another trusted app before changing account details."], keyword: "Smart TV IPTV setup" },
+    "iPhone & iPad": { intro: "iPhone and iPad setup uses the iOS or iPadOS App Store path, but player support and layout can differ between mobile and television platforms.", checks: ["Update iOS or iPadOS and record the device model.", "Confirm the player supports the documented connection format.", "Avoid sharing playlist URLs, passwords, or activation codes in screenshots."], keyword: "iPhone and iPad IPTV setup" },
+    Windows: { intro: "Windows playback depends on the desktop player, Windows version, network permissions, and the format supplied by the authorized service.", checks: ["Record the Windows version and player version.", "Install software from the official publisher or a verified store.", "Check firewall prompts and compare one trusted stream before changing advanced settings."], keyword: "Windows IPTV setup" },
+    macOS: { intro: "Mac setup should follow the player’s documented import flow and macOS permissions rather than assuming that every desktop player accepts the same format.", checks: ["Record the Mac model, macOS version, and player version.", "Use the official publisher or Mac App Store source where available.", "If playback fails, preserve the exact error before changing permissions or reinstalling."], keyword: "Mac IPTV setup" },
+    MAG: { intro: "MAG portal configuration is model-specific. The portal address and device identifier should only be exchanged through a verified support route.", checks: ["Record the exact MAG model and current firmware.", "Enter only the portal details supplied for the account.", "Share a device MAC address only through verified private support, never in a public post."], keyword: "MAG device IPTV setup" },
+  };
+  const detail = details[device] ?? { intro: "Check the exact device, player, network, and authorized service requirements before entering account details.", checks: [], keyword: "IPTV setup" };
   const relatedGuide = device === "Fire TV Stick"
     ? { href: "/blog/fire-tv-setup-checklist", label: "Read the Fire TV IPTV setup checklist" }
     : device === "Apple TV"
@@ -835,7 +846,7 @@ export function Setup({ device, steps }: { device: string; steps: string[] }) {
   return (
     <>
       <PageHero eyebrow="Setup guide" title={`Set up IPTV on ${device}.`}>
-        Use a legitimate compatible application and only the subscription
+        {detail.intro} Use a legitimate compatible application and only the subscription
         details supplied through a verified support process. Never share your
         credentials publicly.
       </PageHero>
@@ -848,8 +859,9 @@ export function Setup({ device, steps }: { device: string; steps: string[] }) {
             }}
           >
             <article className="card" style={{ padding: 28 }}>
-              <div className="eyebrow">Before you begin</div>
-              <h2>Follow the Zenora IPTV setup steps for your device.</h2>
+              <div className="eyebrow">{detail.keyword}</div>
+              <h2>Follow the documented setup path for {device}.</h2>
+              <p className="muted">These steps help separate device compatibility, player support, account details, and network conditions before you troubleshoot.</p>
               {steps.map((x, i) => (
                 <div
                   key={x}
@@ -872,6 +884,11 @@ export function Setup({ device, steps }: { device: string; steps: string[] }) {
                 </div>
               ))}
             </article>
+            <aside className="card device">
+              <div className="eyebrow">Compatibility checks</div>
+              <h2>Verify before changing settings.</h2>
+              <ul>{detail.checks.map((check) => <li key={check}>{check}</li>)}</ul>
+            </aside>
             <aside className="card device">
               <IconTile name="help" />
               <h3>Need help?</h3>

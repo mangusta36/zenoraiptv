@@ -477,7 +477,16 @@ const coreGuides: Guide[] = [
           "alt": "Illustrated chain connecting service documentation, official app listing, device model, player, and television screen",
           "caption": "Check each compatibility layer separately so a symptom points to a useful next test."
         },
-        "links": [{ "href": "/devices", "label": "Compare the IPTV device setup directory" }]
+        "links": [
+          { "href": "/devices", "label": "Compare the IPTV device setup directory" },
+          { "href": "/setup/android", "label": "Open the Android IPTV setup guide" },
+          { "href": "/setup/apple-tv", "label": "Open the Apple TV IPTV setup guide" },
+          { "href": "/setup/ios", "label": "Open the iPhone and iPad IPTV setup guide" },
+          { "href": "/setup/mac", "label": "Open the Mac IPTV setup guide" },
+          { "href": "/setup/mag", "label": "Open the MAG device IPTV setup guide" },
+          { "href": "/setup/smart-tv", "label": "Open the Smart TV IPTV setup guide" },
+          { "href": "/setup/windows", "label": "Open the Windows IPTV setup guide" }
+        ]
       },
       {
         "heading": "Choose the screen that fits your habits",

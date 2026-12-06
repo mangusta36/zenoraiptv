@@ -5,20 +5,20 @@ This summary and `ZENORA-INTERNAL-LINK-AUDIT.csv` are generated in the same run 
 ## Canonical dataset
 
 - Indexable source routes: 44
-- Unique rendered internal links: 1934
-- CSV SHA-256: `baacfa04488ac635e2b5b0d6e88991e5602918bcde7003a41b27104085a8dbd2`
+- Unique rendered internal links: 1941
+- CSV SHA-256: `60904e89f755ece328d7a74a3a6380da12fcddaecfe2d37af4348a5aca69988b`
 
 ## Link contexts
 
 | Context | Links |
 | --- | ---: |
-| article-body | 160 |
+| article-body | 167 |
 | footer | 704 |
 | navigation | 440 |
 | page-content | 473 |
 | related-content | 82 |
 | topic-journey | 75 |
-| **Total** | **1934** |
+| **Total** | **1941** |
 
 ## Reproduction
 
